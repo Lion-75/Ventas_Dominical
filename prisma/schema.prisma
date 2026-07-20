@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // almacenado con hash (bcrypt)
+  rol       String   @default("vendedor") // "vendedor" o "administrador"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vendedor {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  correo      String   @unique
+  contrasena  String   // Hasheada
+  telefono    String?
+  rol         String   @default("vendedor") // "vendedor" o "administrador"
+  platos      Plato[]
+  inversiones Inversion[]
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  telefono  String?
+  ventas    Venta[]
+}
+
+model Plato {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  precioBase  Float
+  vendedorId  Int
+  vendedor    Vendedor @relation(fields: [vendedorId], references: [id])
+  ventas      Venta[]
+}
+
+model Venta {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  clienteId   Int
+  platoId     Int
+  precioFinal Float
+  estadoPago  String   @default("pendiente")
+  cliente     Cliente  @relation(fields: [clienteId], references: [id])
+  plato       Plato    @relation(fields: [platoId], references: [id])
+  pagos       Pago[]
+}
+
+model Pago {
+  id         Int      @id @default(autoincrement())
+  ventaId    Int
+  fechaPago  DateTime @default(now())
+  montoPagado Float
+  metodoPago String?
+  venta      Venta    @relation(fields: [ventaId], references: [id])
+}
+
+model Inversion {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  descripcion String?
+  monto       Float
+  vendedorId  Int
+  vendedor    Vendedor @relation(fields: [vendedorId], references: [id])
+}
