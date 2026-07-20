@@ -1,4 +1,4 @@
-console.log("Iniciando servidor...");
+import "dotenv/config";
 import express from "express";
 import ventaRoutes from "./routes/ventaRoutes";
 import authRoutes from "./routes/authRoutes";
